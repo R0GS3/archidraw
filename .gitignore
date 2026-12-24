@@ -1,0 +1,11 @@
+# сборка и результаты прогонов — в репозиторий не идут
+diagrams/
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.drawio.bkp

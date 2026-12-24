@@ -1,0 +1,48 @@
+name: archidraw
+
+# Что проверяется на каждый push: тесты и обе проверки. Красоту это не заменит,
+# но валидность и читаемость (кегль, пересечения, объём) — держит.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: тесты
+        run: python -m unittest discover -s tests -v
+      - name: примеры
+        run: python -m archidraw --check --quality --src examples
+      - name: шаблоны
+        run: python -m archidraw --check --quality --src templates
+      - name: модель, если она есть
+        run: |
+          if [ -d model ]; then python -m archidraw --check --quality --strict; fi
+
+  # Рендер PNG/PDF — вручную (Actions → Run workflow): он тянет движок draw.io,
+  # Chromium и шрифты (~300 МБ), это минуты. Результат — артефакт для просмотра глазами.
+  render:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: подготовить движок draw.io
+        run: bash archidraw/render/setup.sh
+      - name: собрать примеры с рендером
+        run: python -m archidraw --src examples --out out --render --album "Примеры"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: png
+          path: out/png/*.png

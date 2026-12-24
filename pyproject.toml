@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archidraw"
+version = "0.1.0"
+description = "Диаграммы ArchiMate 3.2 из текстовой нотации: .arch → .drawio → PNG/PDF"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+keywords = ["archimate", "architecture", "diagrams", "drawio", "diagrams-as-code"]
+dependencies = []
+
+[project.scripts]
+archidraw = "archidraw.__main__:main"
+
+[tool.setuptools]
+packages = ["archidraw"]
+
+[tool.setuptools.package-data]
+archidraw = ["data/*.json", "render/*.mjs", "render/*.sh"]
